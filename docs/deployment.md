@@ -1,14 +1,13 @@
 # 部署
 
-网站是纯静态文件，部署在一台已有其他服务的 Linux 服务器上。原则是**只动自己的东西**：新增一个容器、一个网关片段、一个目录，不改其他服务的任何配置。
+网站是纯静态文件，部署在一台已有其他服务的 Linux 服务器上，由服务器上共享的 Caddy 网关直接读文件服务。原则是**只动自己的东西**：一个目录、一个网关片段，不改其他服务的任何配置。
 
 - 地址：https://wanxiang.52-198-144-26.sslip.io/
 - 服务器：`<server-ip>`，SSH 用户 `<ssh-user>`（具体值不写进仓库）
-- 当前发布：20260926-151739（`site/dist/release.json`）
-- 目录：`/opt/wanxiang/releases/<发布号>`，`/opt/wanxiang/current` 是指向当前版本的软链接
-- 容器：`wanxiang-guide`，用服务器上已有的 `caddy:2.10-alpine` 镜像，配置见 `deploy/Caddyfile`
-- 网关：只新增 `/config/sites-enabled/wanxiang.caddy`（`deploy/wanxiang.caddy`），其余片段不动
-- 域名用 sslip.io 按 IP 解析；HTTPS 证书由现有网关自动管理
+- 当前发布：见线上 `/release.json`
+- 目录：`/srv/sites/wanxiang/releases/<发布号>`，`/srv/sites/wanxiang/current` 是指向当前版本的相对软链接；网关以只读方式挂载 `/srv/sites`
+- 网关片段：`/config/sites-enabled/wanxiang.caddy`（源文件 `deploy/wanxiang.caddy`），包含安全头、CSP 和缓存规则
+- 域名用 sslip.io 按 IP 解析；HTTPS 证书由网关自动管理
 
 ## 更新（常规流程）
 
@@ -18,51 +17,49 @@ python3 scripts/make_release.py                                  # 写 release.j
 R=<上一步打印的 release>
 scp releases/wanxiang-static-$R.tar.gz <ssh-user>@<server-ip>:/tmp/   # 注意主机后面的冒号，漏了会在本地生成一个叫 <ssh-user>@… 的文件
 ssh <ssh-user>@<server-ip> "sudo python3 - $R /tmp/wanxiang-static-$R.tar.gz" < deploy/update.py
-node scripts/verify-ui.mjs https://wanxiang.52-198-144-26.sslip.io/  # 公网验收
+GPU=1 node scripts/verify-ui.mjs https://wanxiang.52-198-144-26.sslip.io/  # 公网验收
 ```
 
 `deploy/update.py` 在服务器上做的事：
 
-1. 记录所有容器的 ID、状态、启动时间、重启次数，以及网关全部片段的 SHA-256（审计目录 `/opt/wanxiang/deploy/update-<R>/`）；
-2. 解压到新的 `releases/<R>`（拒绝覆盖已有版本、拒绝压缩包里的软链接和越界路径）；
-3. 按 `release.json` 逐个核对 SHA-256；
-4. 在同目录建临时软链接，再用 `os.replace` 原子替换 `current`；
-5. 通过网关请求 `/healthz` 和 `release.json`，确认新版本在服务；再核对容器和网关片段前后完全一致；
-6. 任何一步失败，原子切回上一个版本。
+1. 解压到新的 `releases/<R>`（拒绝覆盖已有版本、拒绝压缩包里的软链接和越界路径）；
+2. 按 `release.json` 逐个核对 SHA-256，失败就删掉这个新目录；
+3. 在同目录建临时软链接，再用 `os.replace` 原子替换 `current`；
+4. 从公网请求 `/healthz` 和 `/release.json`，确认新版本在服务；失败就原子切回上一版并删掉新目录；
+5. 成功后删除其他旧版本（服务器只保留当前版本）。
 
-不重启容器，不重载网关。
+网关每次请求都重新解析 `current`，所以不重启、不重载任何东西。第一次部署时 `current` 不存在，同一个脚本照样可用。
 
-## 回退
+## 改网关片段
 
-旧版本目录都保留着，把 `current` 原子指回去即可：
+安全头、CSP 或缓存规则改在 `deploy/wanxiang.caddy`，用服务器上共享网关自带的安装脚本装上：它先校验整个网关配置，再平滑重载，失败就恢复原片段。
 
 ```sh
-ssh <ssh-user>@<server-ip> 'cd /opt/wanxiang && sudo ln -s releases/<旧发布号> next && sudo mv -T next current'
+scp deploy/wanxiang.caddy <ssh-user>@<server-ip>:/tmp/wanxiang.caddy
+ssh <ssh-user>@<server-ip> '/opt/jchart/app/scripts/install_gateway_site_fragment.sh install wanxiang /tmp/wanxiang.caddy'
 ```
 
-撤下整个网站：只移走本项目的 `wanxiang.caddy` 片段，验证并平滑重载网关，再停止 `wanxiang-guide`。保留目录与发布版本即可恢复。不要覆盖网关总配置、清理其他片段或停止其他容器。
+## 回退与撤下
 
-## 已知问题
+服务器只保留当前版本。回退就是用旧的发布包重新走一遍更新流程（发布包在本地 `releases/`）。
 
-- `deploy/Caddyfile` 的长期缓存规则写的是旧路径 `/assets/cards/*`。v5 的卡图在 `/assets/c/`（文件名是来源 URL 的摘要，可以长期缓存），目前和其他文件一样走 `no-cache` 重新验证：功能正确，只是没用上长缓存。改这条规则需要重启 `wanxiang-guide`（容器里 Caddy 的 admin 接口是关的）。
+撤下整个网站：`install_gateway_site_fragment.sh` 只管本站片段，把 `wanxiang.caddy` 从网关的 `sites-enabled` 移走并重载即可，`/srv/sites/wanxiang` 留着就能恢复。不要覆盖网关总配置、清理其他片段或停止其他容器。
 
 ## 隔离
 
-静态网站没有数据库、账号、后台 API 或模型密钥。容器以非 root 用户运行，根文件系统与站点目录只读；内存上限 96 MiB、CPU 0.25 核、进程上限 64，日志轮转。仅保留镜像执行所需的 NET_BIND_SERVICE capability；其他 capabilities 均移除。使用内部网络 `jchart_gateway`，没有新增主机端口，没有更改防火墙或其他应用。
+静态网站没有数据库、账号、后台 API 或模型密钥，也没有自己的容器：网关以只读方式读 `/srv/sites/wanxiang/current`，没有新增主机端口，没有更改防火墙或其他应用。`deploy/verify_remote.py` 通过标准输入在服务器运行，核对线上文件与 `release.json`。
 
-HTML、JS、CSS 与数据使用 no-cache，后续更新会重新验证。全部请求素材来自同源，不依赖外部字体或图片 CDN。卡牌原始来源链接仅用于用户主动打开查证。
-
-## 首次安装
-
-`deploy/install.sh` 是首次安装脚本，存在同名容器、入口链接或网关片段时会拒绝覆盖。不要把首次安装脚本直接用作更新脚本。
-
-服务器 `/opt/wanxiang/deploy/` 保存部署前后的其他容器名称、启动时间、重启次数与配置摘要。`deploy/verify_remote.py` 通过标准输入在服务器运行，可核对发布文件与其他服务的基线。
-
-首次启动因镜像文件 capability 与 capability bounding set 不匹配被系统拒绝；上线前健康检查阻止了网关变更。仅重建新站点容器、保留必需 capability 后成功，未重启其他容器。
+CSP 的 `script-src` 只允许 `'self'`（页面只有 `<script type="module" src="app.js">`，没有内联脚本和 `on*=` 属性）；`style-src` 保留 `'unsafe-inline'`，因为页面用了 style 属性。卡图在 `/assets/c/`，文件名是来源 URL 的摘要，长期缓存；HTML、JS、CSS 与数据使用 no-cache，后续更新会重新验证。全部请求素材来自同源，不依赖外部字体或图片 CDN。卡牌原始来源链接仅用于用户主动打开查证。
 
 SSH 私钥仅在本机 SSH 客户端使用，未复制到服务器或网站目录。
 
 ## 发布记录
+
+### 2026-11-27 改由共享网关直接服务
+
+- 不再有 `wanxiang-guide` 容器：当前版本 `20260926-151739` 以硬链接搬到 `/srv/sites/wanxiang`，网关片段改为直接读文件（`root` + `file_server`），旧容器和 `/opt/wanxiang` 移除。
+- 同时生效两条一直没上线的规则（以前改 Caddyfile 要重启容器）：`script-src` 去掉 `'unsafe-inline'`；长期缓存从已不存在的 `/assets/cards/*` 改到 `/assets/c/*`。
+- 迁移前后首页、`app.js`、`app.css` 的状态码、内容摘要和响应头逐项一致（除新规则外）；公网 `GPU=1 node scripts/verify-ui.mjs` 51/51。
 
 ### 2026-09-23 深度研究版更新
 

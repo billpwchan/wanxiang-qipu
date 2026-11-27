@@ -1,84 +1,80 @@
 """Run over authorized SSH: sudo python3 - <release-id> <uploaded-archive>.
 
-Updates only /opt/wanxiang/current. No container restart or gateway reload.
+Unpacks the release under /srv/sites/wanxiang, checks every file against release.json, swaps `current` atomically,
+confirms the public site serves the new release, and then removes older releases. On any failure `current` goes
+back to the previous release. The shared gateway reads the files directly: nothing restarts or reloads.
 """
 import hashlib
 import json
 import os
 from pathlib import Path
 import re
-import subprocess
+import shutil
 import sys
 import tarfile
+import urllib.request
 
+PUBLIC = 'https://wanxiang.52-198-144-26.sslip.io'
 release, archive = sys.argv[1:]
 assert re.fullmatch(r"\d{8}-\d{6}", release)
-base = Path('/opt/wanxiang')
+base = Path('/srv/sites/wanxiang')
 current = base / 'current'
-assert current.is_symlink()
-previous = os.readlink(current)
-assert re.fullmatch(r'releases/\d{8}-\d{6}', previous)
+previous = os.readlink(current) if current.is_symlink() else None
+assert previous is None or re.fullmatch(r'releases/\d{8}-\d{6}', previous)
 destination = base / 'releases' / release
 assert not destination.exists(), 'Release already exists; do not overwrite'
-audit = base / 'deploy' / ('update-' + release)
-audit.mkdir()
 
-def command(*args):
-    return subprocess.check_output(args, text=True).strip()
-
-def containers():
-    ids = command('docker', 'ps', '-aq').split()
-    rows = command('docker', 'inspect', '--format',
-        '{{.Name}} {{.Id}} {{.State.Status}} {{.RestartCount}} {{.State.StartedAt}}', *ids)
-    return '\n'.join(sorted(rows.splitlines())) + '\n'
-
-def fragments():
-    return command('docker', 'exec', 'jchart-shared-gateway', 'sh', '-c',
-        'sha256sum /config/sites-enabled/*') + '\n'
-
-before_containers, before_config = containers(), fragments()
-(audit / 'before-containers.txt').write_text(before_containers)
-(audit / 'before-config.sha256').write_text(before_config)
-(audit / 'previous.txt').write_text(previous + '\n')
+(base / 'releases').mkdir(mode=0o755, parents=True, exist_ok=True)
 destination.mkdir(mode=0o755)
-with tarfile.open(archive) as bundle:
-    for member in bundle.getmembers():
-        assert not member.issym() and not member.islnk()
-        assert member.isfile() or member.isdir()
-        target = (destination / member.name).resolve()
-        assert target == destination or destination in target.parents
-    bundle.extractall(destination)
+try:
+    with tarfile.open(archive) as bundle:
+        for member in bundle.getmembers():
+            assert not member.issym() and not member.islnk()
+            assert member.isfile() or member.isdir()
+            target = (destination / member.name).resolve()
+            assert target == destination or destination in target.parents
+        bundle.extractall(destination)
 
-manifest = json.loads((destination / 'release.json').read_text())
-assert manifest['release'] == release
-for name, digest in manifest['files'].items():
-    path = (destination / name).resolve()
-    assert destination in path.parents and path.is_file()
-    assert hashlib.sha256(path.read_bytes()).hexdigest() == digest, name
-for path in destination.rglob('*'):
-    path.chmod(0o755 if path.is_dir() else 0o644)
+    manifest = json.loads((destination / 'release.json').read_text())
+    assert manifest['release'] == release
+    for name, digest in manifest['files'].items():
+        path = (destination / name).resolve()
+        assert destination in path.parents and path.is_file()
+        assert hashlib.sha256(path.read_bytes()).hexdigest() == digest, name
+    for path in destination.rglob('*'):
+        path.chmod(0o755 if path.is_dir() else 0o644)
+except Exception:
+    shutil.rmtree(destination)
+    raise
+
 
 def switch(target):
     temporary = base / ('next-' + release)
     temporary.symlink_to(target)
     os.replace(temporary, current)
 
+
+def fetch(path):
+    with urllib.request.urlopen(PUBLIC + path, timeout=20) as response:
+        return response.read().decode()
+
+
 switch('releases/' + release)
 try:
-    assert command('docker', 'exec', 'jchart-shared-gateway', 'wget', '-qO-',
-        'http://wanxiang-guide:8080/healthz') == 'ok'
-    served = command('docker', 'exec', 'jchart-shared-gateway', 'wget', '-qO-',
-        'http://wanxiang-guide:8080/release.json')
-    assert json.loads(served)['release'] == release
-    after_containers, after_config = containers(), fragments()
-    (audit / 'after-containers.txt').write_text(after_containers)
-    (audit / 'after-config.sha256').write_text(after_config)
-    assert after_containers == before_containers, 'Container baseline changed'
-    assert after_config == before_config, 'Gateway fragment baseline changed'
+    assert fetch('/healthz') == 'ok'
+    assert json.loads(fetch('/release.json'))['release'] == release
 except Exception:
-    switch(previous)
+    if previous is None:
+        current.unlink()
+    else:
+        switch(previous)
+    shutil.rmtree(destination)
     raise
 
-print(json.dumps({'release': release, 'previous': previous,
-    'verifiedFiles': len(manifest['files']), 'health': 'ok',
-    'containersUnchanged': True, 'gatewayFragmentsUnchanged': True}))
+removed = []
+for old in (base / 'releases').iterdir():
+    if old.name != release:
+        shutil.rmtree(old)
+        removed.append(old.name)
+print(json.dumps({'release': release, 'previous': previous, 'removed': removed,
+    'verifiedFiles': len(manifest['files']), 'served': True}))

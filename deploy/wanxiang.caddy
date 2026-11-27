@@ -1,4 +1,26 @@
-# Owns only this hostname and fragment. Other services remain unchanged.
+# Owns only this hostname and fragment. The shared gateway serves the site from /srv/sites/wanxiang/current, which
+# deploy/update.py swaps atomically on each release.
 wanxiang.52-198-144-26.sslip.io {
- reverse_proxy wanxiang-guide:8080
+	root * /srv/sites/wanxiang/current
+	encode zstd gzip
+	header {
+		-Server
+		X-Content-Type-Options nosniff
+		X-Frame-Options DENY
+		Referrer-Policy strict-origin-when-cross-origin
+		Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=()"
+		Content-Security-Policy "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self'; font-src 'self'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; object-src 'none'"
+	}
+	handle /healthz {
+		respond "ok" 200
+	}
+	# card art is named by a digest of its source URL, so a name never changes meaning
+	handle /assets/c/* {
+		header Cache-Control "public, max-age=31536000, immutable"
+		file_server
+	}
+	handle {
+		header Cache-Control "no-cache"
+		file_server
+	}
 }
