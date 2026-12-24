@@ -18,3 +18,9 @@ and is not licensed under the MIT License.
 
 本仓库的 MIT 许可只覆盖源代码和原创文档。上述目录中的游戏美术和数据归腾讯及相关权利人所有，
 不在 MIT 许可范围内，仅供非商业参考。
+
+Also outside the MIT License:
+
+- match statistics derived from datawxq.com public pages;
+- the Alimama ShuHeiTi font subset (site/dist/fonts/shuhei.woff2), which is
+  distributed under Alimama's own license.

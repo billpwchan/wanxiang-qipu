@@ -19,15 +19,3 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
-
----
-
-This license covers the source code and original documentation in this
-repository. It does not cover third-party material, including:
-
-- Honor of Kings (王者荣耀 / 王者万象棋) game names, card art, character
-  renders, skin artwork, icons and card text, which are the property of
-  Tencent and are included for non-commercial fan research only;
-- match statistics derived from datawxq.com public pages;
-- the Alimama ShuHeiTi font subset (site/dist/fonts/shuhei.woff2), which is
-  distributed under Alimama's own license.
