@@ -1,6 +1,6 @@
 // 真实浏览器交互测试（v5）：开局禁用→方案、我的棋手、对局模式翻页/键盘/持久化、路线页各区块、棋手、查牌、抽屉、四种宽度无横向溢出、无脚本错误。
 // node scripts/verify-ui.mjs          自带静态服务器测 site/dist
-// node scripts/verify-ui.mjs <base>   测已部署的站点，例如 https://wanxiang.52-198-144-26.sslip.io/
+// node scripts/verify-ui.mjs <base>   测已部署的站点，例如 https://wanxiang.billpwchan.art/
 // GPU=1 时开启 WebGL，检查玻璃画布真的在画；CHROME=<路径> 指定浏览器
 import { spawn } from 'node:child_process';
 import { createServer } from 'node:http';

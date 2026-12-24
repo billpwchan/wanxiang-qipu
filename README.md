@@ -1,6 +1,6 @@
 <div align="center">
 
-<a href="https://wanxiang.52-198-144-26.sslip.io/">
+<a href="https://wanxiang.billpwchan.art/">
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/banner-dark.webp">
   <img alt="万象棋谱：这局禁了谁 → 用哪个棋手、打哪套 → 每个阶段买什么" src="docs/images/banner-light.webp" width="100%">
@@ -9,9 +9,9 @@
 
 **王者万象棋 S1 对局助手**：开局按本局禁用的阵营给出棋手和路线，对局中逐阶段告诉你买什么、拍卖出多少、什么时候换。
 
-[**在线使用 →**](https://wanxiang.52-198-144-26.sslip.io/)　·　[数据怎么来的](docs/methodology.md)　·　[局内副驾](copilot/README.md)　·　[更新日志](CHANGELOG.md)
+[**在线使用 →**](https://wanxiang.billpwchan.art/)　·　[数据怎么来的](docs/methodology.md)　·　[局内副驾](copilot/README.md)　·　[更新日志](CHANGELOG.md)
 
-[![在线使用](https://img.shields.io/badge/在线使用-wanxiang-2c46f5?style=flat-square)](https://wanxiang.52-198-144-26.sslip.io/)
+[![在线使用](https://img.shields.io/badge/在线使用-wanxiang-2c46f5?style=flat-square)](https://wanxiang.billpwchan.art/)
 [![游戏版本](https://img.shields.io/badge/游戏版本-S1_·_9%2F24-d8952a?style=flat-square)](CHANGELOG.md)
 [![数据](https://img.shields.io/badge/检索器终局-18.5_万-465073?style=flat-square)](docs/methodology.md)
 [![verify](https://img.shields.io/github/actions/workflow/status/billpwchan/wanxiang-qipu/verify.yml?branch=main&label=50%20%E9%A1%B9%E6%B5%8F%E8%A7%88%E5%99%A8%E6%B5%8B%E8%AF%95&style=flat-square)](https://github.com/billpwchan/wanxiang-qipu/actions/workflows/verify.yml)
@@ -19,6 +19,8 @@
 [![MIT](https://img.shields.io/badge/代码许可-MIT-8990ae?style=flat-square)](LICENSE)
 
 </div>
+
+> **数据是 9/24 版本的。** 11/12 的 v1.10.1 改了逐鹿援兵、镇野巨盾、逆天改命等钻石狂潮牌，路线和名次还没按它重算。逐条改动见 [#5](https://github.com/billpwchan/wanxiang-qipu/issues/5)（kekeguai 整理）。
 
 <p align="center">
   <img src="docs/images/demo-opening.webp" width="880" alt="开局页：点选本局禁用的阵营，竖纹玻璃推开，露出推荐的棋手和路线">
@@ -63,16 +65,16 @@
 <!-- routes:start -->
 | 路线 | 阵营 | 主核 | 棋手 | 平均名次<br><sub>棋手的全部对局</sub> | <sub>只算打成的对局</sub> | 档位 | 特点 |
 |---|---|---|---|---|---|---|---|
-| [孙小宾三分](https://wanxiang.52-198-144-26.sslip.io/#/r/lvbu) | 三分 | 吕布 | 孙小宾 | **3.06**（孙小宾） | 1.62 | 首选 | 上限最高，但离不开孙小宾 |
-| [大河开团射](https://wanxiang.52-198-144-26.sslip.io/#/r/kaituan) | 大河 | 公孙离 | 香香、明先生、嬴律 | **3.16**（香香） | 2.80 | 首选 | 便宜、每场开战自动涨级 |
-| [马可养猪](https://wanxiang.52-198-144-26.sslip.io/#/r/marco) | 无阵营 | 猪八戒 | 马可 | **3.22**（马可） | 2.93 | 可以打 | 全 3 阶最便宜，几乎没人抢 |
-| [逐鹿嬴政](https://wanxiang.52-198-144-26.sslip.io/#/r/yingzheng) | 逐鹿 | 嬴政 | 明先生、小妲己、嬴律 | **3.27**（小妲己） | 3.22 | 可以打 | 飞剑强，但最容易撞车 |
-| [古币花木兰](https://wanxiang.52-198-144-26.sslip.io/#/r/mulan) | 河洛 | 花木兰 | 嬴律、明先生、庄小鱼 | **3.28**（庄小鱼） | 2.66 | 可以打 | 有花木兰时很强，前期偏弱 |
-| [瑶妹李信](https://wanxiang.52-198-144-26.sslip.io/#/r/lixin) | 河洛 | 李信 | 瑶妹、常小娥 | **3.30**（瑶妹） | 3.02 | 可以打 | 战斗里越死越强，怕被秒 |
-| [大河图腾](https://wanxiang.52-198-144-26.sslip.io/#/r/totem) | 大河 | 敖隐 | 昭君、闹闹、瑶妹 | **3.39**（昭君） | 2.98 | 一般 | 要两张 5 阶 |
-| [班叔诸葛亮](https://wanxiang.52-198-144-26.sslip.io/#/r/zhuge) | 三分 | 诸葛亮 | 班叔 | **3.41**（班叔） | 2.84 | 一般 | 全靠战斗里叠临时等级 |
-| [玉环日落海倒转](https://wanxiang.52-198-144-26.sslip.io/#/r/yuhuan) | 日落海 | 司空震 | 玉环、小妲己 | **3.44**（玉环） | 2.93 | 一般 | 拿不到司空震就崩 |
-| [钟馗韩信](https://wanxiang.52-198-144-26.sslip.io/#/r/hanxin) | 大河 | 韩信 | 明先生、姜导、嬴律 | **3.58**（姜导） | 2.37 | 一般 | 等级涨得最快，但韩信太脆 |
+| [孙小宾三分](https://wanxiang.billpwchan.art/#/r/lvbu) | 三分 | 吕布 | 孙小宾 | **3.06**（孙小宾） | 1.62 | 首选 | 上限最高，但离不开孙小宾 |
+| [大河开团射](https://wanxiang.billpwchan.art/#/r/kaituan) | 大河 | 公孙离 | 香香、明先生、嬴律 | **3.16**（香香） | 2.80 | 首选 | 便宜、每场开战自动涨级 |
+| [马可养猪](https://wanxiang.billpwchan.art/#/r/marco) | 无阵营 | 猪八戒 | 马可 | **3.22**（马可） | 2.93 | 可以打 | 全 3 阶最便宜，几乎没人抢 |
+| [逐鹿嬴政](https://wanxiang.billpwchan.art/#/r/yingzheng) | 逐鹿 | 嬴政 | 明先生、小妲己、嬴律 | **3.27**（小妲己） | 3.22 | 可以打 | 飞剑强，但最容易撞车 |
+| [古币花木兰](https://wanxiang.billpwchan.art/#/r/mulan) | 河洛 | 花木兰 | 嬴律、明先生、庄小鱼 | **3.28**（庄小鱼） | 2.66 | 可以打 | 有花木兰时很强，前期偏弱 |
+| [瑶妹李信](https://wanxiang.billpwchan.art/#/r/lixin) | 河洛 | 李信 | 瑶妹、常小娥 | **3.30**（瑶妹） | 3.02 | 可以打 | 战斗里越死越强，怕被秒 |
+| [大河图腾](https://wanxiang.billpwchan.art/#/r/totem) | 大河 | 敖隐 | 昭君、闹闹、瑶妹 | **3.39**（昭君） | 2.98 | 一般 | 要两张 5 阶 |
+| [班叔诸葛亮](https://wanxiang.billpwchan.art/#/r/zhuge) | 三分 | 诸葛亮 | 班叔 | **3.41**（班叔） | 2.84 | 一般 | 全靠战斗里叠临时等级 |
+| [玉环日落海倒转](https://wanxiang.billpwchan.art/#/r/yuhuan) | 日落海 | 司空震 | 玉环、小妲己 | **3.44**（玉环） | 2.93 | 一般 | 拿不到司空震就崩 |
+| [钟馗韩信](https://wanxiang.billpwchan.art/#/r/hanxin) | 大河 | 韩信 | 明先生、姜导、嬴律 | **3.58**（姜导） | 2.37 | 一般 | 等级涨得最快，但韩信太脆 |
 <!-- routes:end -->
 
 ## 热门但别打
@@ -82,11 +84,11 @@
 <!-- traps:start -->
 | 阵容 | 游戏内被导入 | 打成了也只有 | 棋手的全部对局 | 改成 |
 |---|---|---|---|---|
-| 白歌三分倒转 | 151 万次 | 3.74 | 白歌 3.78 | 同一批牌换孙小宾打。→ [孙小宾三分](https://wanxiang.52-198-144-26.sslip.io/#/r/lvbu) |
-| 常小娥海陆空（四人） | 138 万次 | 3.99 | 常小娥 3.76 | 补上太乙、钟馗到六人；或者常小娥去打李信。→ [瑶妹李信](https://wanxiang.52-198-144-26.sslip.io/#/r/lixin) |
+| 白歌三分倒转 | 151 万次 | 3.74 | 白歌 3.78 | 同一批牌换孙小宾打。→ [孙小宾三分](https://wanxiang.billpwchan.art/#/r/lvbu) |
+| 常小娥海陆空（四人） | 138 万次 | 3.99 | 常小娥 3.76 | 补上太乙、钟馗到六人；或者常小娥去打李信。→ [瑶妹李信](https://wanxiang.billpwchan.art/#/r/lixin) |
 | 阿离百里守约 | 55 万次 | 3.71 | 阿离 3.90 | 阿离改打海月四人（海月、太乙、扁鹊、瑶）。 |
-| 普通日落海（安琪拉、米莱狄） | 131 万次 | 3.80 | 闹闹 3.51 | 日落海底座接韩信，或者玉环倒转。→ [钟馗韩信](https://wanxiang.52-198-144-26.sslip.io/#/r/hanxin) |
-| 镜 · 猪虎四人 | 26 万次 | 4.33 | 镜 3.73 | 镜也打复读吕布。→ [孙小宾三分](https://wanxiang.52-198-144-26.sslip.io/#/r/lvbu) |
+| 普通日落海（安琪拉、米莱狄） | 131 万次 | 3.80 | 闹闹 3.51 | 日落海底座接韩信，或者玉环倒转。→ [钟馗韩信](https://wanxiang.billpwchan.art/#/r/hanxin) |
+| 镜 · 猪虎四人 | 26 万次 | 4.33 | 镜 3.73 | 镜也打复读吕布。→ [孙小宾三分](https://wanxiang.billpwchan.art/#/r/lvbu) |
 <!-- traps:end -->
 
 ## 页面

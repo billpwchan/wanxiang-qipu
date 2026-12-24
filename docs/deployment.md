@@ -2,12 +2,12 @@
 
 网站是纯静态文件，部署在一台已有其他服务的 Linux 服务器上，由服务器上共享的 Caddy 网关直接读文件服务。原则是**只动自己的东西**：一个目录、一个网关片段，不改其他服务的任何配置。
 
-- 地址：https://wanxiang.52-198-144-26.sslip.io/
+- 地址：https://wanxiang.billpwchan.art/
 - 服务器：`<server-ip>`，SSH 用户 `<ssh-user>`（具体值不写进仓库）
 - 当前发布：见线上 `/release.json`
 - 目录：`/srv/sites/wanxiang/releases/<发布号>`，`/srv/sites/wanxiang/current` 是指向当前版本的相对软链接；网关以只读方式挂载 `/srv/sites`
 - 网关片段：`/config/sites-enabled/wanxiang.caddy`（源文件 `deploy/wanxiang.caddy`），包含安全头、CSP 和缓存规则
-- 域名用 sslip.io 按 IP 解析；HTTPS 证书由网关自动管理
+- 旧地址 `wanxiang.52-198-144-26.sslip.io` 继续可用，指向同一份文件；HTTPS 证书由网关自动管理
 
 ## 更新（常规流程）
 
@@ -17,7 +17,7 @@ python3 scripts/make_release.py                                  # 写 release.j
 R=<上一步打印的 release>
 scp releases/wanxiang-static-$R.tar.gz <ssh-user>@<server-ip>:/tmp/   # 注意主机后面的冒号，漏了会在本地生成一个叫 <ssh-user>@… 的文件
 ssh <ssh-user>@<server-ip> "sudo python3 - $R /tmp/wanxiang-static-$R.tar.gz" < deploy/update.py
-GPU=1 node scripts/verify-ui.mjs https://wanxiang.52-198-144-26.sslip.io/  # 公网验收
+GPU=1 node scripts/verify-ui.mjs https://wanxiang.billpwchan.art/  # 公网验收
 ```
 
 `deploy/update.py` 在服务器上做的事：

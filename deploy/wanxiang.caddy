@@ -1,6 +1,6 @@
-# Owns only this hostname and fragment. The shared gateway serves the site from /srv/sites/wanxiang/current, which
+# Owns only these two hostnames and this fragment; links shared before 2026-12-24 use the sslip.io one. The shared gateway serves the site from /srv/sites/wanxiang/current, which
 # deploy/update.py swaps atomically on each release.
-wanxiang.52-198-144-26.sslip.io {
+wanxiang.billpwchan.art, wanxiang.52-198-144-26.sslip.io {
 	root * /srv/sites/wanxiang/current
 	encode zstd gzip
 	header {

@@ -14,7 +14,7 @@ import sys
 import tarfile
 import urllib.request
 
-PUBLIC = 'https://wanxiang.52-198-144-26.sslip.io'
+PUBLIC = 'https://wanxiang.billpwchan.art'
 release, archive = sys.argv[1:]
 assert re.fullmatch(r"\d{8}-\d{6}", release)
 base = Path('/srv/sites/wanxiang')
