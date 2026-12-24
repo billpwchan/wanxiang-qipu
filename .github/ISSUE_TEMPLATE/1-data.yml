@@ -7,7 +7,7 @@ body:
     attributes:
       label: 在哪里
       description: 页面地址，或路线 / 卡牌名字
-      placeholder: https://wanxiang.52-198-144-26.sslip.io/#/r/kaituan 第一次拍卖
+      placeholder: https://wanxiang.billpwchan.art/#/r/kaituan 第一次拍卖
     validations:
       required: true
   - type: textarea
