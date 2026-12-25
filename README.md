@@ -20,7 +20,7 @@
 
 </div>
 
-> **数据是 9/24 版本的。** 11/12 的 v1.10.1 改了逐鹿援兵、镇野巨盾、逆天改命等钻石狂潮牌，路线和名次还没按它重算。逐条改动见 [#5](https://github.com/billpwchan/wanxiang-qipu/issues/5)（kekeguai 整理）。
+> **数据停在 9/24 版本，不再更新。** 网站照常能用。之后的改动没有算进路线和名次，比如 11/12 的 v1.10.1 改了逐鹿援兵、镇野巨盾、逆天改命等钻石狂潮牌，逐条见 [#5](https://github.com/billpwchan/wanxiang-qipu/issues/5)（kekeguai 整理）。
 
 <p align="center">
   <img src="docs/images/demo-opening.webp" width="880" alt="开局页：点选本局禁用的阵营，竖纹玻璃推开，露出推荐的棋手和路线">
